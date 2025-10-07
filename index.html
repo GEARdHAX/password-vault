@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVault - Password Generator & Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Welcome/Login Screen -->
+    <div id="welcome-screen" class="welcome-screen">
+        <div class="welcome-container">
+            <div class="welcome-card">
+                <h1 class="welcome-title">🔐 SecureVault</h1>
+                <p class="welcome-subtitle">Your passwords, encrypted and secure</p>
+                
+                <div id="auth-form" class="auth-form">
+                    <div class="form-group">
+                        <label class="form-label" for="master-password">Master Password</label>
+                        <div class="password-input-wrapper">
+                            <input 
+                                type="password" 
+                                id="master-password" 
+                                class="form-control password-input" 
+                                placeholder="Enter your master password"
+                                autocomplete="current-password"
+                            >
+                            <button type="button" class="password-toggle" id="master-password-toggle">
+                                <span class="eye-icon">👁️</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-actions">
+                        <button type="button" class="btn btn--primary btn--full-width" id="unlock-vault">
+                            Unlock Vault
+                        </button>
+                        <button type="button" class="btn btn--outline btn--full-width" id="create-vault">
+                            Create New Vault
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="security-notice">
+                    <p>🔒 Your master password encrypts all data locally. We never see your passwords.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="main-app hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="app-title">🔐 SecureVault</h1>
+                    <div class="vault-status">
+                        <span class="status status--success" id="encryption-status">🔒 Encrypted</span>
+                        <span class="vault-count" id="vault-count">0 passwords</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button type="button" class="btn btn--secondary" id="theme-toggle">🌙</button>
+                    <button type="button" class="btn btn--outline" id="lock-vault">Lock Vault</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="app-nav">
+            <div class="nav-container">
+                <button class="nav-tab active" data-tab="generator">
+                    <span class="nav-icon">⚡</span>
+                    Generator
+                </button>
+                <button class="nav-tab" data-tab="vault">
+                    <span class="nav-icon">🗄️</span>
+                    Vault
+                </button>
+                <button class="nav-tab" data-tab="settings">
+                    <span class="nav-icon">⚙️</span>
+                    Settings
+                </button>
+                <button class="nav-tab" data-tab="help">
+                    <span class="nav-icon">❓</span>
+                    Help
+                </button>
+            </div>
+        </nav>
+
+        <!-- Tab Content -->
+        <main class="app-content">
+            <!-- Password Generator Tab -->
+            <div id="generator-tab" class="tab-content active">
+                <div class="container">
+                    <div class="generator-section">
+                        <h2>Password Generator</h2>
+                        
+                        <div class="generator-card card">
+                            <div class="card__body">
+                                <!-- Generated Password Display -->
+                                <div class="password-display">
+                                    <div class="password-wrapper">
+                                        <input type="text" id="generated-password" class="password-output" readonly>
+                                        <div class="password-actions">
+                                            <button type="button" class="btn btn--secondary" id="copy-password" title="Copy to clipboard">
+                                                📋
+                                            </button>
+                                            <button type="button" class="btn btn--secondary" id="regenerate-password" title="Generate new password">
+                                                🔄
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="password-strength">
+                                        <div class="strength-label">Strength:</div>
+                                        <div class="strength-meter">
+                                            <div class="strength-bar" id="strength-bar"></div>
+                                        </div>
+                                        <div class="strength-text" id="strength-text">Strong</div>
+                                    </div>
+                                </div>
+
+                                <!-- Password Options -->
+                                <div class="generator-options">
+                                    <div class="option-group">
+                                        <label class="option-label">
+                                            <span>Length: <span id="length-value">16</span></span>
+                                            <input type="range" id="length-slider" min="8" max="128" value="16" class="slider">
+                                        </label>
+                                    </div>
+
+                                    <div class="option-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="include-uppercase" checked>
+                                            <span class="checkmark"></span>
+                                            Include uppercase letters (A-Z)
+                                        </label>
+                                    </div>
+
+                                    <div class="option-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="include-lowercase" checked>
+                                            <span class="checkmark"></span>
+                                            Include lowercase letters (a-z)
+                                        </label>
+                                    </div>
+
+                                    <div class="option-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="include-numbers" checked>
+                                            <span class="checkmark"></span>
+                                            Include numbers (0-9)
+                                        </label>
+                                    </div>
+
+                                    <div class="option-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="include-symbols" checked>
+                                            <span class="checkmark"></span>
+                                            Include symbols (!@#$%^&*)
+                                        </label>
+                                    </div>
+
+                                    <div class="option-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="exclude-lookalikes">
+                                            <span class="checkmark"></span>
+                                            Exclude look-alike characters (0/O, l/1/I)
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="generator-actions">
+                                    <button type="button" class="btn btn--primary" id="save-to-vault">
+                                        💾 Save to Vault
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vault Tab -->
+            <div id="vault-tab" class="tab-content">
+                <div class="container">
+                    <div class="vault-section">
+                        <div class="vault-header">
+                            <h2>Password Vault</h2>
+                            <div class="vault-actions">
+                                <div class="search-box">
+                                    <input type="text" id="search-vault" class="form-control" placeholder="Search passwords...">
+                                </div>
+                                <button type="button" class="btn btn--primary" id="add-password">
+                                    ➕ Add Password
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="vault-list" id="vault-list">
+                            <!-- Vault entries will be dynamically populated -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings-tab" class="tab-content">
+                <div class="container">
+                    <div class="settings-section">
+                        <h2>Settings</h2>
+                        
+                        <div class="settings-card card">
+                            <div class="card__body">
+                                <h3>Default Password Generation</h3>
+                                <div class="settings-options">
+                                    <div class="form-group">
+                                        <label class="form-label">Default Length</label>
+                                        <input type="number" id="default-length" class="form-control" min="8" max="128" value="16">
+                                    </div>
+                                    
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="default-uppercase" checked>
+                                            <span class="checkmark"></span>
+                                            Include uppercase by default
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="default-lowercase" checked>
+                                            <span class="checkmark"></span>
+                                            Include lowercase by default
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="default-numbers" checked>
+                                            <span class="checkmark"></span>
+                                            Include numbers by default
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="default-symbols" checked>
+                                            <span class="checkmark"></span>
+                                            Include symbols by default
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="settings-actions">
+                                    <button type="button" class="btn btn--primary" id="save-settings">
+                                        Save Settings
+                                    </button>
+                                    <button type="button" class="btn btn--outline" id="export-vault">
+                                        📤 Export Vault
+                                    </button>
+                                    <button type="button" class="btn btn--outline" id="import-vault">
+                                        📥 Import Vault
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Help Tab -->
+            <div id="help-tab" class="tab-content">
+                <div class="container">
+                    <div class="help-section">
+                        <h2>Help & Security</h2>
+                        
+                        <div class="help-card card">
+                            <div class="card__body">
+                                <h3>🔒 Security Features</h3>
+                                <p>SecureVault uses military-grade encryption to protect your passwords:</p>
+                                <ul>
+                                    <li><strong>AES-256-GCM Encryption:</strong> Industry-standard encryption algorithm</li>
+                                    <li><strong>PBKDF2 Key Derivation:</strong> Your master password creates a unique encryption key</li>
+                                    <li><strong>Client-Side Only:</strong> All encryption happens locally on your device</li>
+                                    <li><strong>Zero Knowledge:</strong> We never see your passwords or master password</li>
+                                    <li><strong>Secure Clipboard:</strong> Passwords auto-clear from clipboard after 15 seconds</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="help-card card">
+                            <div class="card__body">
+                                <h3>💡 Password Security Tips</h3>
+                                <ul>
+                                    <li>Use unique passwords for each account</li>
+                                    <li>Enable two-factor authentication when available</li>
+                                    <li>Regularly update important passwords</li>
+                                    <li>Never share passwords via email or text</li>
+                                    <li>Use long, complex passwords (16+ characters)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="help-card card">
+                            <div class="card__body">
+                                <h3>⌨️ Keyboard Shortcuts</h3>
+                                <ul>
+                                    <li><kbd>Ctrl/Cmd + G</kbd> - Generate new password</li>
+                                    <li><kbd>Ctrl/Cmd + C</kbd> - Copy generated password</li>
+                                    <li><kbd>Ctrl/Cmd + N</kbd> - Add new vault entry</li>
+                                    <li><kbd>Ctrl/Cmd + F</kbd> - Search vault</li>
+                                    <li><kbd>Ctrl/Cmd + L</kbd> - Lock vault</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Add/Edit Password -->
+    <div id="password-modal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Password</h3>
+                <button type="button" class="modal-close" id="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="password-form">
+                    <div class="form-group">
+                        <label class="form-label" for="entry-title">Title</label>
+                        <input type="text" id="entry-title" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="entry-username">Username/Email</label>
+                        <input type="text" id="entry-username" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="entry-password">Password</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="entry-password" class="form-control" required>
+                            <button type="button" class="password-toggle" id="entry-password-toggle">
+                                <span class="eye-icon">👁️</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="entry-url">Website URL</label>
+                        <input type="url" id="entry-url" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="entry-notes">Notes</label>
+                        <textarea id="entry-notes" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn--outline" id="modal-cancel">Cancel</button>
+                <button type="button" class="btn btn--primary" id="modal-save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clipboard Timer -->
+    <div id="clipboard-timer" class="clipboard-timer hidden">
+        <div class="timer-content">
+            <span class="timer-icon">📋</span>
+            <span class="timer-text">Clipboard will clear in <span id="timer-countdown">15</span>s</span>
+            <button type="button" class="btn btn--sm" id="clear-clipboard-now">Clear Now</button>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Hidden File Input for Import -->
+    <input type="file" id="import-file" accept=".json" style="display: none;">
+
+    <script src="app.js"></script>
+</body>
+</html>
